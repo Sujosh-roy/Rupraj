@@ -1,0 +1,7 @@
+{
+  "name": "রূপসাজ (Rupshaj)",
+  "description": "প্রিমিয়াম বাংলাদেশি ফ্যাশন ই-কমার্স ওয়েবসাইট - তোমার স্টাইল, তোমার সাজ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
