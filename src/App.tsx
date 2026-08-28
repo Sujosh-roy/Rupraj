@@ -56,6 +56,15 @@ const ToastNotification: React.FC = () => {
 const MainContent: React.FC = () => {
   const { currentView } = useStore();
 
+  if (currentView === 'admin') {
+    return (
+      <div className="min-h-screen bg-slate-900 text-slate-100">
+        <AdminPanel />
+        <ToastNotification />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#1A1A1A] relative selection:bg-[#F25F5C]/20 selection:text-[#F25F5C]">
       {/* Ambient background light orbs for Frosted Glass refraction */}
@@ -113,7 +122,6 @@ const MainContent: React.FC = () => {
       <WishlistDrawer />
       <SearchModal />
       <CustomerAccountModal />
-      <AdminPanel />
       <FloatingLanguageSwitcher />
       <ToastNotification />
     </div>

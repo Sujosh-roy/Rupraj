@@ -8,7 +8,8 @@ export type CategoryId =
   | 'coats'
   | 'shoes'
   | 'bags'
-  | 'accessories';
+  | 'accessories'
+  | 'ai';
 
 export type ProductBadge = 'নতুন' | 'হট' | 'সেল' | 'জনপ্রিয়' | null;
 

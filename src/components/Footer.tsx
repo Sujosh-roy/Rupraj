@@ -224,15 +224,15 @@ export const Footer: React.FC = () => {
           </p>
 
           <div className="flex items-center gap-4">
-            {/* Secret Admin Portal Login Trigger */}
+            {/* Admin Portal Route Link */}
             <button
               id="admin-portal-link"
-              onClick={() => setIsAdminOpen(true)}
-              className="inline-flex items-center gap-1.5 text-gray-500 hover:text-white transition-colors text-[11px]"
-              title="Admin Portal"
+              onClick={() => setCurrentView('admin')}
+              className="inline-flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10"
+              title="Merchant Admin Panel (/admin)"
             >
               <Lock className="w-3 h-3 text-[#F25F5C]" />
-              <span>Merchant Admin</span>
+              <span>Merchant Admin (/admin)</span>
             </button>
           </div>
         </div>

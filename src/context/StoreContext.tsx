@@ -90,6 +90,8 @@ interface StoreContextType {
   setAdminToken: (token: string | null) => void;
   adminUser: { username: string; name: string } | null;
   setAdminUser: (u: { username: string; name: string } | null) => void;
+  isAdminLoggedIn: boolean;
+  loginAdmin: (password: string) => Promise<boolean>;
   adminLogout: () => void;
 
   // Toast
@@ -183,8 +185,46 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const [currentView, setCurrentView] = useState<'home' | 'shop' | 'about' | 'contact' | 'policy' | 'admin'>('home');
+  const [currentView, setCurrentViewState] = useState<'home' | 'shop' | 'about' | 'contact' | 'policy' | 'admin'>(() => {
+    if (typeof window !== 'undefined' && (window.location.pathname === '/admin' || window.location.hash === '#/admin')) {
+      return 'admin';
+    }
+    return 'home';
+  });
   const [policyTab, setPolicyTab] = useState<'privacy' | 'terms' | 'return' | 'shipping'>('return');
+
+  // Custom view switcher that keeps URL in sync with /admin
+  const setCurrentView = (view: 'home' | 'shop' | 'about' | 'contact' | 'policy' | 'admin') => {
+    setCurrentViewState(view);
+    if (typeof window !== 'undefined') {
+      if (view === 'admin') {
+        window.history.pushState({ view: 'admin' }, '', '/admin');
+      } else {
+        if (window.location.pathname === '/admin') {
+          window.history.pushState({ view }, '', '/');
+        }
+      }
+    }
+  };
+
+  // Sync browser back/forward and URL navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      if (window.location.pathname === '/admin' || window.location.hash === '#/admin') {
+        setCurrentViewState('admin');
+      } else {
+        setCurrentViewState('home');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    // Initial check in case pathname was /admin on load
+    if (window.location.pathname === '/admin' || window.location.hash === '#/admin') {
+      setCurrentViewState('admin');
+    }
+
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Admin Auth
   const [adminToken, setAdminToken] = useState<string | null>(() => {
@@ -198,6 +238,30 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return null;
     }
   });
+
+  const isAdminLoggedIn = Boolean(adminToken);
+
+  const loginAdmin = async (password: string): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAdminToken(data.token);
+        setAdminUser(data.user || { username: 'admin', name: 'Rupshaj Admin' });
+        sessionStorage.setItem('rupshaj_admin_token', data.token);
+        sessionStorage.setItem('rupshaj_admin_user', JSON.stringify(data.user || { username: 'admin', name: 'Rupshaj Admin' }));
+        return true;
+      }
+      return false;
+    } catch (e) {
+      console.error('Admin login error:', e);
+      return false;
+    }
+  };
 
   // Toasts
   const [toasts, setToasts] = useState<ToastInfo[]>([]);
@@ -422,7 +486,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setAdminToken,
         adminUser,
         setAdminUser,
+        isAdminLoggedIn,
+        loginAdmin,
         adminLogout,
+        logoutAdmin: adminLogout,
         toast: toasts[toasts.length - 1] || null,
         toasts,
         showToast,

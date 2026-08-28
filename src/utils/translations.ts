@@ -353,6 +353,10 @@ export const translations: Translations = {
     en: 'Accessories & Jewelry',
     bn: 'এক্সেসরিজ',
   },
+  cat_ai: {
+    en: 'AI & Smart Fashion',
+    bn: 'এআই ফ্যাশন',
+  },
 
   filter_all: {
     en: 'All Items',

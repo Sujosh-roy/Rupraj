@@ -31,6 +31,7 @@ const categoriesList: CategoryItemConfig[] = [
   { id: 'shoes', name: 'Shoes', bengaliName: 'শু ও হিলস', iconName: 'shoes' },
   { id: 'bags', name: 'Bags', bengaliName: 'ব্যাগ', iconName: 'bags' },
   { id: 'accessories', name: 'Accessories', bengaliName: 'জুয়েলারি', iconName: 'accessories' },
+  { id: 'ai', name: 'AI Fashion', bengaliName: 'এআই ফ্যাশন', iconName: 'ai' },
 ];
 
 export const CategoryNav: React.FC = () => {
@@ -51,6 +52,8 @@ export const CategoryNav: React.FC = () => {
     switch (iconName) {
       case 'all':
         return <Sparkles className={iconClass} />;
+      case 'ai':
+        return <Sparkles className={`${iconClass} text-violet-400`} />;
       case 'dress':
         return <Layers className={iconClass} />;
       case 'tshirt':

@@ -21,13 +21,15 @@ import {
   Save,
   LogOut,
   Sparkles,
+  ArrowLeft,
+  Store,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
-export const AdminPanel: React.FC = () => {
+export const AdminPanel: React.FC<{ isModal?: boolean }> = ({ isModal = false }) => {
   const {
-    isAdminOpen,
-    setIsAdminOpen,
+    currentView,
+    setCurrentView,
     isAdminLoggedIn,
     adminToken,
     loginAdmin,
@@ -106,7 +108,8 @@ export const AdminPanel: React.FC = () => {
     }
   };
 
-  if (!isAdminOpen) return null;
+  // If used as a standalone route (/admin) or embedded view
+  if (!isModal && currentView !== 'admin') return null;
 
   // Handle Admin Login
   const handleAdminLoginSubmit = async (e: React.FormEvent) => {
@@ -299,171 +302,177 @@ export const AdminPanel: React.FC = () => {
   const processingOrdersCount = ordersList.filter((o) => o.orderStatus === 'processing' || o.orderStatus === 'confirmed').length;
 
   return (
-    <AnimatePresence>
-      <div
-        id="admin-panel-overlay"
-        className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 lg:p-6"
-      >
-        <motion.div
-          id="admin-panel-content"
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          className="relative w-full max-w-6xl bg-white rounded-[32px] sm:rounded-[40px] shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col"
-        >
-          {/* Admin Header Bar */}
-          <div className="p-4 sm:p-6 bg-[#1E1E24] text-white flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#F25F5C] to-[#FF7573] flex items-center justify-center text-white shadow-md">
-                <Lock className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-black tracking-wide">
-                  রূপসাজ সিকিউর অ্যাডমিন কন্ট্রোল প্যানেল
-                </h2>
-                <span className="text-[11px] text-[#FF8583] font-medium">
-                  {isAdminLoggedIn ? 'লগইন স্ট্যাটাস: অথেনটিকেটেড (Admin Active)' : 'লগইন প্রয়োজন'}
-                </span>
-              </div>
-            </div>
-
+    <div id="admin-panel-page" className="min-h-screen bg-slate-900 text-slate-100 flex flex-col">
+      {/* Admin Top Navigation Bar */}
+      <div className="bg-[#18181B] border-b border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#F25F5C] to-[#FF7573] flex items-center justify-center text-white shadow-md">
+            <Lock className="w-5 h-5" />
+          </div>
+          <div>
             <div className="flex items-center gap-2">
-              {isAdminLoggedIn && (
+              <h1 className="text-base sm:text-lg font-black tracking-wide text-white">
+                রূপসাজ অ্যাডমিন কন্ট্রোল প্যানেল
+              </h1>
+              <span className="text-[10px] bg-red-500/20 text-[#FF8583] border border-red-500/30 px-2 py-0.5 rounded-full font-mono font-bold">
+                /admin
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-medium">
+              {isAdminLoggedIn ? 'লগইন স্ট্যাটাস: অথেনটিকেটেড (Admin Active)' : 'সুরক্ষিত অ্যাডমিন পোর্টাল'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {/* Back to storefront button */}
+          <button
+            onClick={() => setCurrentView('home')}
+            className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition-all flex items-center gap-2 border border-white/10"
+            title="মূল ওয়েবসাইটে ফিরে যান"
+          >
+            <Store className="w-4 h-4 text-[#F25F5C]" />
+            <span className="hidden sm:inline">মূল ওয়েবসাইটে যান</span>
+          </button>
+
+          {isAdminLoggedIn && (
+            <button
+              onClick={logoutAdmin}
+              className="px-3.5 py-1.5 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 border border-red-500/30"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>লগআউট</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col">
+        {/* If Not Logged In -> Show Login Screen */}
+        {!isAdminLoggedIn ? (
+          <div className="flex-1 flex items-center justify-center p-4 sm:p-8 min-h-[70vh]">
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full max-w-md bg-[#1F2430] p-6 sm:p-10 rounded-[32px] border border-slate-800 shadow-2xl space-y-6 text-center"
+            >
+              <div className="w-16 h-16 rounded-3xl bg-[#F25F5C]/15 text-[#F25F5C] flex items-center justify-center mx-auto shadow-inner border border-[#F25F5C]/25">
+                <Lock className="w-8 h-8" />
+              </div>
+
+              <div>
+                <h2 className="text-2xl font-black text-white">
+                  অ্যাডমিন সিকিউরিটি ভেরিফিকেশন
+                </h2>
+                <p className="text-xs text-slate-400 mt-2">
+                  দয়া করে অ্যাডমিন পাসওয়ার্ড প্রদান করে <span className="text-[#FF8583] font-mono font-bold">/admin</span> ড্যাশবোর্ডে প্রবেশ করুন।
+                </p>
+              </div>
+
+              <form onSubmit={handleAdminLoginSubmit} className="space-y-4 text-left">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    অ্যাডমিন পাসওয়ার্ড
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="পাসওয়ার্ড লিখুন (Default: rupshaj_admin_2026)"
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    className="w-full px-4 py-3 bg-[#151922] border border-slate-700 text-white rounded-2xl text-xs focus:ring-2 focus:ring-[#F25F5C] focus:outline-none placeholder:text-slate-500"
+                  />
+                  <div className="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
+                    <span>Credentials: <code className="text-amber-300 font-mono font-bold">rupshaj_admin_2026</code> / <code className="text-amber-300 font-mono font-bold">admin123</code></span>
+                  </div>
+                </div>
+
+                {loginError && (
+                  <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl text-xs font-bold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 flex-none text-red-400" />
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
                 <button
-                  onClick={logoutAdmin}
-                  className="px-3 py-1.5 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+                  type="submit"
+                  disabled={isLoggingIn}
+                  className="w-full py-3.5 rounded-2xl bg-[#F25F5C] hover:bg-[#E04E4B] text-white font-extrabold text-xs shadow-lg shadow-[#F25F5C]/35 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>লগআউট</span>
+                  {isLoggingIn ? 'যাচাই করা হচ্ছে...' : 'অ্যাডমিন ড্যাশবোর্ডে প্রবেশ করুন'}
                 </button>
-              )}
+              </form>
+            </motion.div>
+          </div>
+        ) : (
+          /* Logged In Full Admin Dashboard View */
+          <div className="flex-1 flex flex-col bg-slate-50 text-slate-800">
+            {/* Tab Navigation */}
+            <div className="flex border-b border-gray-200 bg-white px-4 sm:px-8 gap-2 overflow-x-auto no-scrollbar shadow-xs">
+              <button
+                onClick={() => setActiveTab('dashboard')}
+                className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
+                  activeTab === 'dashboard'
+                    ? 'border-[#F25F5C] text-[#F25F5C]'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>ড্যাশবোর্ড ওভারভিউ</span>
+              </button>
 
               <button
-                onClick={() => setIsAdminOpen(false)}
-                className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                onClick={() => setActiveTab('orders')}
+                className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
+                  activeTab === 'orders'
+                    ? 'border-[#F25F5C] text-[#F25F5C]'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
               >
-                <X className="w-5 h-5" />
+                <ShoppingBag className="w-4 h-4" />
+                <span>অর্ডার সমূহ ({ordersList.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('products')}
+                className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
+                  activeTab === 'products'
+                    ? 'border-[#F25F5C] text-[#F25F5C]'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <Package className="w-4 h-4" />
+                <span>পণ্য স্টক ({products.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('coupons')}
+                className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
+                  activeTab === 'coupons'
+                    ? 'border-[#F25F5C] text-[#F25F5C]'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <Tag className="w-4 h-4" />
+                <span>ডিসকাউন্ট কুপন</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('settings')}
+                className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
+                  activeTab === 'settings'
+                    ? 'border-[#F25F5C] text-[#F25F5C]'
+                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                <span>স্টোর সেটিংস ও চার্জ</span>
               </button>
             </div>
-          </div>
 
-          {/* If Not Logged In -> Show Login Card */}
-          {!isAdminLoggedIn ? (
-            <div className="p-8 sm:p-16 flex items-center justify-center">
-              <div className="w-full max-w-md bg-[#FAF9F8] p-6 sm:p-8 rounded-[32px] border border-gray-200 shadow-sm space-y-6 text-center">
-                <div className="w-16 h-16 rounded-full bg-[#F25F5C]/15 text-[#F25F5C] flex items-center justify-center mx-auto shadow-sm">
-                  <Lock className="w-8 h-8" />
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-extrabold text-[#1E1E24]">
-                    অ্যাডমিন সিকিউরিটি ভেরিফিকেশন
-                  </h3>
-                  <p className="text-xs text-gray-500 mt-1">
-                    দয়া করে অ্যাডমিন পাসওয়ার্ড প্রদান করে ড্যাশবোর্ডে প্রবেশ করুন।
-                  </p>
-                </div>
-
-                <form onSubmit={handleAdminLoginSubmit} className="space-y-4 text-left">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
-                      অ্যাডমিন পাসওয়ার্ড (Default: rupshaj_admin_2026)
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="অ্যাডমিন সিক্রেট পাসওয়ার্ড লিখুন"
-                      value={adminPassword}
-                      onChange={(e) => setAdminPassword(e.target.value)}
-                      className="w-full px-4 py-3 bg-white border border-gray-300 rounded-2xl text-xs focus:ring-2 focus:ring-[#F25F5C] focus:outline-none"
-                    />
-                  </div>
-
-                  {loginError && (
-                    <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-bold flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 flex-none" />
-                      <span>{loginError}</span>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={isLoggingIn}
-                    className="w-full py-3.5 rounded-2xl bg-[#F25F5C] hover:bg-[#E04E4B] text-white font-extrabold text-xs shadow-lg shadow-[#F25F5C]/35 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {isLoggingIn ? 'যাচাই করা হচ্ছে...' : 'লগইন করুন'}
-                  </button>
-                </form>
-              </div>
-            </div>
-          ) : (
-            /* Logged In Dashboard View */
-            <div className="flex-1 overflow-y-auto flex flex-col">
-              {/* Tab Navigation */}
-              <div className="flex border-b border-gray-200 bg-gray-50 px-4 sm:px-8 gap-2 overflow-x-auto no-scrollbar">
-                <button
-                  onClick={() => setActiveTab('dashboard')}
-                  className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
-                    activeTab === 'dashboard'
-                      ? 'border-[#F25F5C] text-[#F25F5C]'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>ড্যাশবোর্ড ওভারভিউ</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('orders')}
-                  className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
-                    activeTab === 'orders'
-                      ? 'border-[#F25F5C] text-[#F25F5C]'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>অর্ডার সমূহ ({ordersList.length})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('products')}
-                  className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
-                    activeTab === 'products'
-                      ? 'border-[#F25F5C] text-[#F25F5C]'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <Package className="w-4 h-4" />
-                  <span>পণ্য ব্যবস্থাপনা ({products.length})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('coupons')}
-                  className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
-                    activeTab === 'coupons'
-                      ? 'border-[#F25F5C] text-[#F25F5C]'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <Tag className="w-4 h-4" />
-                  <span>কুপন ও ডিসকাউন্ট</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('settings')}
-                  className={`py-3.5 px-4 font-bold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
-                    activeTab === 'settings'
-                      ? 'border-[#F25F5C] text-[#F25F5C]'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <Settings className="w-4 h-4" />
-                  <span>সাইট সেটিংস ও চার্জ</span>
-                </button>
-              </div>
-
-              {/* Tab Content */}
-              <div className="p-4 sm:p-8 space-y-6 flex-1 bg-[#FAF9F8]">
+            {/* Tab Contents */}
+            <div className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6 bg-[#FAF9F8]">
                 
                 {/* 1. DASHBOARD OVERVIEW */}
                 {activeTab === 'dashboard' && (
@@ -1007,6 +1016,7 @@ export const AdminPanel: React.FC = () => {
                         <option value="shoes">শু ও হিলস (Shoes)</option>
                         <option value="bags">ব্যাগ (Bags)</option>
                         <option value="accessories">জুয়েলারি ও অ্যাক্সেসরিজ (Accessories)</option>
+                        <option value="ai">এআই ফ্যাশন (AI & Smart Fashion)</option>
                       </select>
                     </div>
 
@@ -1100,9 +1110,7 @@ export const AdminPanel: React.FC = () => {
               </div>
             </div>
           )}
-
-        </motion.div>
+        </div>
       </div>
-    </AnimatePresence>
-  );
-};
+    );
+  };
